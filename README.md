@@ -1,12 +1,11 @@
 # tycscan
 
-Paper-to-archive pipeline for a single-sided ADF scanner: duplex scanning over eSCL, blank-back
-removal, orientation vote, OCR, order and continuation checks, duplicate detection against an
-existing archive, and journaled filing. Built for a German household archive (letters, invoices,
-insurance, tax), language-agnostic where it matters.
+tycscan scans both sides of a paper stack in two passes through a single-sided
+automatic document feeder. It interleaves the pages, removes blank backs, runs
+OCR and checks for missing or duplicate pages before filing documents in an archive.
 
-No scanner driver, no SANE: the scanner is driven over plain eSCL/AirScan HTTP, so any
-AirPrint-capable multifunction device works. OCR is Tesseract via ocrmypdf.
+The scanner must support eSCL/AirScan over HTTP and PDF output from its feeder.
+OCR uses Tesseract through OCRmyPDF.
 
 ## Pipeline
 
@@ -33,8 +32,8 @@ Output per batch: `batch-NNN.pdf` (OCRed, oriented), `batch-NNN-merged.map.tsv` 
 
 ## Requirements
 
-- Nix with flakes: every script fetches its tools with `nix shell nixpkgs#…` (poppler-utils, qpdf,
-  ghostscript, imagemagick, tesseract, ocrmypdf, dejavu_fonts). Nothing else to install.
+- Nix with flakes: the scanning and OCR scripts load their document tools with `nix shell nixpkgs#…` (poppler-utils, qpdf,
+  ghostscript, imagemagick, tesseract, ocrmypdf, dejavu_fonts).
 - bash ≥ 4, python3, curl, ssh/scp (only for a remote OCR host).
 - An eSCL scanner with an ADF.
 
@@ -54,7 +53,7 @@ Staging directory defaults to `~/scan-staging`.
 ## Usage
 
 ```bash
-export ESCL_BASE=http://<scanner-ip>/eSCL
+export ESCL_BASE=http://192.0.2.10/eSCL  # replace the example address with your scanner's
 bin/scan-batch.sh                     # follow the prompts; q quits, a restart resumes
 ```
 
